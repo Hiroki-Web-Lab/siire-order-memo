@@ -88,7 +88,7 @@
     var lastSupplier = safeRead('lastSupplierByItem', {});
     var supplierIds = suppliers.map(function (s) { return s.id; });
     var parsed = readItems();
-    var items = parsed.items.map(function (it) { var level = '中'; var previous = lastSupplier[it.name] || ''; return Object.assign(it, { level: level, quantity: selectQuantity({ totals: it.totals }, level), checked: selectQuantity({ totals: it.totals }, level) > 0, supplierId: supplierIds.indexOf(previous) >= 0 ? previous : '' }); });
+    var items = parsed.items.map(function (it) { var level = '最低'; var previous = lastSupplier[it.name] || ''; return Object.assign(it, { level: level, quantity: selectQuantity({ totals: it.totals }, level), checked: selectQuantity({ totals: it.totals }, level) > 0, supplierId: supplierIds.indexOf(previous) >= 0 ? previous : '' }); });
     var panel = document.createElement('section'); panel.id = ROOT_ID;
     panel.innerHTML = '<style>' +
       '#'+ROOT_ID+'{all:initial;position:fixed;z-index:2147483647;inset:0;background:rgba(0,0,0,.42);font:14px/1.4 Arial,sans-serif;color:#222;display:flex;align-items:center;justify-content:center;box-sizing:border-box}'+
