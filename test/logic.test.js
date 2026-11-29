@@ -6,6 +6,11 @@ const src = fs.readFileSync(require('path').join(__dirname, '..', 'siire-order-m
 const window = {};
 vm.runInNewContext(src, { window, document: {}, localStorage: {}, console });
 const api = window.SiireOrderMemo._internal;
+assert.strictEqual(api.isTargetTantou('土物'), true, '担当者名が区分のみ');
+assert.strictEqual(api.isTargetTantou('高丘 泰規（土物）'), true, '氏名＋全角括弧の区分');
+assert.strictEqual(api.isTargetTantou(' 高丘 泰規(土物) '), true, '半角括弧・前後空白');
+assert.strictEqual(api.isTargetTantou('松添 勝哉'), false, '別担当');
+assert.strictEqual(api.isTargetTantou('土物以外'), false, '部分一致は対象外');
 const headers = [{textContent:'仕入対象アイテム', getAttribute:n=>n==='colspan'?'2':null},{textContent:'A',getAttribute:()=>null},{textContent:'B',getAttribute:()=>null},{textContent:'計',getAttribute:()=>null},{textContent:'備考',getAttribute:()=>null}];
 assert.strictEqual(api.findTotalColumn({querySelectorAll:()=>headers}), 4, '見出し列を colspan 込みで解決');
 const cells = values => values.map(textContent => ({textContent, getAttribute:()=>null}));

@@ -61,6 +61,8 @@
     }
     return out;
   }
+  // Accept the bare category ("土物") and a staff name with the category in parentheses ("高丘 泰規（土物）").
+  function isTargetTantou(name) { return /(^|[（(])土物([）)]|$)/.test(String(name || '').trim()); }
   function readItems() {
     var active = false, found = false, items = [];
     Array.prototype.forEach.call(document.querySelectorAll('p, table'), function (el) {
@@ -69,7 +71,7 @@
         if (/仕入担当者名/.test(text)) {
           var bold = el.querySelector('b');
           if (active) active = false;
-          if (bold && bold.textContent.trim() === '土物') { active = true; found = true; }
+          if (bold && isTargetTantou(bold.textContent)) { active = true; found = true; }
         }
       } else if (active && el.matches('table.table.table-bordered-print-mini')) {
         items = items.concat(parseTable(el));
@@ -98,7 +100,7 @@
     var main = panel.querySelector('.som-main');
     panel.querySelector('.som-close').addEventListener('click', function () { panel.remove(); });
     function renderList() {
-      main.innerHTML = '<div class="som-top"><span>全品目の段階:</span>'+LEVELS.map(function (l) { return '<button type="button" data-bulk="'+l+'">'+l+'</button>'; }).join('')+'<button type="button" data-settings>仕入先設定</button><button type="button" data-output>出力</button></div>' + (parsed.found ? '' : '<p>「仕入担当者名：土物」ブロックが見つかりません。</p>') + items.map(function (it, i) { return '<div class="som-item"><input type="checkbox" data-check="'+i+'" '+(it.checked?'checked':'')+'><span>'+esc(it.name)+(it.note?'<span class="som-note"> '+esc(it.note)+'</span>':'')+'</span><small class="som-totals">最低 '+it.totals['最低']+' / 中 '+it.totals['中']+' / 最高 '+it.totals['最高']+'</small><select class="som-level" data-level="'+i+'">'+LEVELS.concat(['直接']).map(function(l){return '<option '+(it.level===l?'selected':'')+'>'+l+'</option>';}).join('')+'</select><input class="som-qty" type="number" min="0" step="any" data-qty="'+i+'" value="'+it.quantity+'"><select class="som-supplier" data-supplier="'+i+'"><option value="">仕入先</option>'+suppliers.map(function(s){return '<option value="'+esc(s.id)+'" '+(it.supplierId===s.id?'selected':'')+'>'+esc(s.name)+'</option>';}).join('')+'</select></div>'; }).join('');
+      main.innerHTML = '<div class="som-top"><span>全品目の段階:</span>'+LEVELS.map(function (l) { return '<button type="button" data-bulk="'+l+'">'+l+'</button>'; }).join('')+'<button type="button" data-settings>仕入先設定</button><button type="button" data-output>出力</button></div>' + (parsed.found ? '' : '<p>「仕入担当者名：土物」または「…（土物）」のブロックが見つかりません。</p>') + items.map(function (it, i) { return '<div class="som-item"><input type="checkbox" data-check="'+i+'" '+(it.checked?'checked':'')+'><span>'+esc(it.name)+(it.note?'<span class="som-note"> '+esc(it.note)+'</span>':'')+'</span><small class="som-totals">最低 '+it.totals['最低']+' / 中 '+it.totals['中']+' / 最高 '+it.totals['最高']+'</small><select class="som-level" data-level="'+i+'">'+LEVELS.concat(['直接']).map(function(l){return '<option '+(it.level===l?'selected':'')+'>'+l+'</option>';}).join('')+'</select><input class="som-qty" type="number" min="0" step="any" data-qty="'+i+'" value="'+it.quantity+'"><select class="som-supplier" data-supplier="'+i+'"><option value="">仕入先</option>'+suppliers.map(function(s){return '<option value="'+esc(s.id)+'" '+(it.supplierId===s.id?'selected':'')+'>'+esc(s.name)+'</option>';}).join('')+'</select></div>'; }).join('');
       main.querySelectorAll('[data-bulk]').forEach(function(b){b.addEventListener('click',function(){items.forEach(function(it){it.level=b.dataset.bulk;it.quantity=selectQuantity(it,it.level);it.checked=it.quantity>0;});renderList();});});
       main.querySelectorAll('[data-level]').forEach(function(e){e.addEventListener('change',function(){var it=items[+e.dataset.level];it.level=e.value;it.quantity=selectQuantity(it,it.level);it.checked=it.quantity>0;renderList();});});
       main.querySelectorAll('[data-qty]').forEach(function(e){e.addEventListener('input',function(){var it=items[+e.dataset.qty];it.quantity=Number(e.value)||0;it.checked=it.quantity>0;it.level='直接';var sel=main.querySelector('[data-level="'+e.dataset.qty+'"]');if(sel)sel.value='直接';var check=main.querySelector('[data-check="'+e.dataset.qty+'"]');if(check)check.checked=it.checked;});});
@@ -124,6 +126,6 @@
     }
     renderList();
   }
-  window.SiireOrderMemo = { start: start, _internal: { findTotalColumn: findTotalColumn, readRowTotal: readRowTotal, selectQuantity: selectQuantity, buildMessage: buildMessage, groupItems: groupItems } };
+  window.SiireOrderMemo = { start: start, _internal: { isTargetTantou: isTargetTantou, findTotalColumn: findTotalColumn, readRowTotal: readRowTotal, selectQuantity: selectQuantity, buildMessage: buildMessage, groupItems: groupItems } };
   if (typeof document !== 'undefined' && document.body) start();
 }());
